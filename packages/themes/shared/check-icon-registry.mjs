@@ -15,8 +15,9 @@
 //
 // Four assertions:
 //
-//   1. Every Lucide name imported by `icons.svelte` is really exported by
-//      `@lucide/svelte`. This is the one that needs the dependency installed.
+//   1. Every per-icon entry imported by `icons.svelte` really exists in the
+//      installed `@lucide/svelte`. This is the one that needs the dependency
+//      installed.
 //   2. The registry's keys are exactly core's `IconName` union, in order, and
 //      every key has a snippet and every snippet has a key.
 //   3. Imports and snippets account for each other exactly.
@@ -35,7 +36,8 @@
 // parse must find all 28 or the whole check is vacuous, and comparing against
 // core's union is what proves it did.
 
-import { readdir, readFile } from 'node:fs/promises';
+import { readFile } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -83,15 +85,21 @@ export async function checkIconRegistry({ packageDir, themeName, registryExport,
 	// Parse
 	// -------------------------------------------------------------------------
 
-	const importMatch = source.match(/import\s*\{([^}]*)\}\s*from\s*'@lucide\/svelte';/);
-	if (!importMatch) {
-		fail(`--- no \`@lucide/svelte\` import found in ${themeName}'s src/icons.svelte ---`);
+	const imports = [
+		...source.matchAll(/import\s+(\w+)\s+from\s+'@lucide\/svelte\/icons\/([^']+)';/g)
+	].map(([, name, subpath]) => ({ name, subpath }));
+	if (imports.length === 0) {
+		fail(`--- no per-icon \`@lucide/svelte\` imports found in ${themeName}'s src/icons.svelte ---`);
 		process.exit(1);
 	}
-	const imported = importMatch[1]
-		.split(',')
-		.map((name) => name.trim())
-		.filter(Boolean);
+	if (/from\s+'@lucide\/svelte';/.test(source)) {
+		fail(
+			`--- barrel \`@lucide/svelte\` import found in ${themeName}'s src/icons.svelte ---\n` +
+				`  Import each glyph from its own \`@lucide/svelte/icons/<name>\` entry instead.`
+		);
+		process.exit(1);
+	}
+	const imported = imports.map(({ name }) => name);
 
 	// `{#snippet close()}<X {...iconProps} />{/snippet}` → close → X
 	const snippets = [...source.matchAll(/\{#snippet\s+(\w+)\(\)\}\s*<(\w+)\b/g)].map(
@@ -213,31 +221,15 @@ export async function checkIconRegistry({ packageDir, themeName, registryExport,
 		process.exit(1);
 	}
 
-	// The export set is read out of the barrels as *text*. Importing them is not
-	// an option — see `resolveLucide` above — and a filename check against
-	// `dist/icons/` would false-fail on exactly the six deprecated aliases this
-	// port deliberately keeps: `CheckCircle`, `XCircle`, `AlertTriangle`,
-	// `MoreHorizontal`, `Filter` and `Columns` have no file of their own, they
-	// are re-exported from `dist/aliases/`. So both directories are scanned.
-	let exported;
+	// Each import must resolve to a real `dist/icons/<subpath>.js` with a
+	// `.svelte.d.ts` beside it. Importing it is not an option — see
+	// `resolveLucide` above.
+	let distDir;
 	try {
-		const distDir = dirname(fileURLToPath(resolveLucide()));
-		const barrels = [join(distDir, 'icons', 'index.js')];
-		const aliasDir = join(distDir, 'aliases');
-		for (const entry of await readdir(aliasDir)) {
-			if (entry.endsWith('.js')) barrels.push(join(aliasDir, entry));
-		}
-
-		exported = new Set();
-		for (const barrel of barrels) {
-			const text = await readFile(barrel, 'utf8');
-			for (const [, name] of text.matchAll(/\bas\s+([A-Za-z_$][\w$]*)\b/g)) {
-				exported.add(name);
-			}
-		}
+		distDir = dirname(fileURLToPath(resolveLucide()));
 	} catch (error) {
 		fail(
-			`\n--- could not read @lucide/svelte's export barrels ---\n` +
+			`\n--- could not resolve @lucide/svelte ---\n` +
 				`  ${error.message}\n` +
 				`  This check needs the dependency installed; run an install first.`
 		);
@@ -245,12 +237,33 @@ export async function checkIconRegistry({ packageDir, themeName, registryExport,
 		process.exit(1);
 	}
 
-	const missingExports = imported.filter((name) => !exported.has(name));
-	if (missingExports.length) {
+	const missingEntries = imports.filter(
+		({ subpath }) => !existsSync(join(distDir, 'icons', `${subpath}.js`))
+	);
+	if (missingEntries.length) {
 		fail(
-			`\n--- not exported by @lucide/svelte ---\n${asList(missingExports)}\n` +
-				`  Lucide renames icons between majors and the old name is usually kept as a\n` +
-				`  deprecated alias — but not always. Check the canonical name before editing.`
+			`\n--- no such entry in @lucide/svelte ---\n` +
+				asList(missingEntries.map(({ name, subpath }) => `${name} (icons/${subpath})`)) +
+				`\n  Lucide renames icons between majors and the old name is usually kept as a\n` +
+				`  deprecated entry — but not always. Check the canonical name before editing.`
+		);
+	}
+
+	// The `./icons/*` export map types deep imports from `dist/icons/*.svelte.d.ts`,
+	// and deprecated names ship no such file — importing one passes the entry
+	// check above and breaks TypeScript. Only entries that exist are tested, so
+	// a nonexistent name reports once.
+	const untypedEntries = imports.filter(
+		({ subpath }) =>
+			existsSync(join(distDir, 'icons', `${subpath}.js`)) &&
+			!existsSync(join(distDir, 'icons', `${subpath}.svelte.d.ts`))
+	);
+	if (untypedEntries.length) {
+		fail(
+			`\n--- no .svelte.d.ts for imported icons ---\n` +
+				asList(untypedEntries.map(({ name, subpath }) => `${name} (icons/${subpath})`)) +
+				`\n  Deprecated Lucide names ship no ".svelte.d.ts" for their entry. Import the\n` +
+				`  canonical entry instead and keep the old name as the local binding.`
 		);
 	}
 

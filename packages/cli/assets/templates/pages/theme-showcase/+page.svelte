@@ -134,25 +134,23 @@
 		useAppShellMobile,
 		type TableColumn
 	} from '@astryx-svelte/core';
-	import {
-		Banknote,
-		CreditCard,
-		Download,
-		Folder,
-		LayoutGrid,
-		List,
-		Lock,
-		MapPin,
-		Mic,
-		Plus,
-		Search,
-		ShoppingBag,
-		Smartphone,
-		Tag,
-		User,
-		Wallet,
-		X
-	} from '@lucide/svelte';
+	import Banknote from '@lucide/svelte/icons/banknote';
+	import CreditCard from '@lucide/svelte/icons/credit-card';
+	import Download from '@lucide/svelte/icons/download';
+	import Folder from '@lucide/svelte/icons/folder';
+	import LayoutGrid from '@lucide/svelte/icons/layout-grid';
+	import List from '@lucide/svelte/icons/list';
+	import Lock from '@lucide/svelte/icons/lock';
+	import MapPin from '@lucide/svelte/icons/map-pin';
+	import Mic from '@lucide/svelte/icons/mic';
+	import Plus from '@lucide/svelte/icons/plus';
+	import Search from '@lucide/svelte/icons/search';
+	import ShoppingBag from '@lucide/svelte/icons/shopping-bag';
+	import Smartphone from '@lucide/svelte/icons/smartphone';
+	import Tag from '@lucide/svelte/icons/tag';
+	import User from '@lucide/svelte/icons/user';
+	import Wallet from '@lucide/svelte/icons/wallet';
+	import X from '@lucide/svelte/icons/x';
 
 	// Styles passed to Astryx components via their `style` prop. Astryx components
 	// forward the DOM `style` prop, so these work with no CSS compiler — in

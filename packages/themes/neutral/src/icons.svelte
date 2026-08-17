@@ -33,36 +33,34 @@
 -->
 <script module lang="ts">
 	import type { IconRegistry } from '@astryx-svelte/core';
-	import {
-		X,
-		ChevronDown,
-		ChevronLeft,
-		ChevronRight,
-		ChevronsLeft,
-		ChevronsRight,
-		Check,
-		CheckCircle,
-		XCircle,
-		AlertTriangle,
-		Info,
-		Calendar,
-		Clock,
-		ExternalLink,
-		Menu,
-		MoreHorizontal,
-		Search,
-		ArrowUp,
-		ArrowDown,
-		ArrowUpDown,
-		Filter,
-		EyeOff,
-		Columns,
-		Copy,
-		CheckCheck,
-		Wrench,
-		Square,
-		Mic
-	} from '@lucide/svelte';
+	import X from '@lucide/svelte/icons/x';
+	import ChevronDown from '@lucide/svelte/icons/chevron-down';
+	import ChevronLeft from '@lucide/svelte/icons/chevron-left';
+	import ChevronRight from '@lucide/svelte/icons/chevron-right';
+	import ChevronsLeft from '@lucide/svelte/icons/chevrons-left';
+	import ChevronsRight from '@lucide/svelte/icons/chevrons-right';
+	import Check from '@lucide/svelte/icons/check';
+	import CheckCircle from '@lucide/svelte/icons/circle-check-big';
+	import XCircle from '@lucide/svelte/icons/circle-x';
+	import AlertTriangle from '@lucide/svelte/icons/triangle-alert';
+	import Info from '@lucide/svelte/icons/info';
+	import Calendar from '@lucide/svelte/icons/calendar';
+	import Clock from '@lucide/svelte/icons/clock';
+	import ExternalLink from '@lucide/svelte/icons/external-link';
+	import Menu from '@lucide/svelte/icons/menu';
+	import MoreHorizontal from '@lucide/svelte/icons/ellipsis';
+	import Search from '@lucide/svelte/icons/search';
+	import ArrowUp from '@lucide/svelte/icons/arrow-up';
+	import ArrowDown from '@lucide/svelte/icons/arrow-down';
+	import ArrowUpDown from '@lucide/svelte/icons/arrow-up-down';
+	import Filter from '@lucide/svelte/icons/funnel';
+	import EyeOff from '@lucide/svelte/icons/eye-off';
+	import Columns from '@lucide/svelte/icons/columns-2';
+	import Copy from '@lucide/svelte/icons/copy';
+	import CheckCheck from '@lucide/svelte/icons/check-check';
+	import Wrench from '@lucide/svelte/icons/wrench';
+	import Square from '@lucide/svelte/icons/square';
+	import Mic from '@lucide/svelte/icons/mic';
 
 	// Upstream's `iconProps`, verbatim. `size` accepts a string, and Lucide
 	// applies it as `width`/`height`, so `1em` makes every glyph track the
