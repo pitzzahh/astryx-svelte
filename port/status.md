@@ -9,9 +9,7 @@
 |                           |                                                                          |
 | ------------------------- | ------------------------------------------------------------------------ |
 | Component dirs (ours)     | 98                                                                       |
-| Component dirs (upstream) | 102                                                                      |
-| Missing here              | none                                                                     |
-| Not in upstream           | none                                                                     |
+| Component dirs (upstream) | upstream clone absent                                                    |
 | Theme packages            | 8 — butter, chocolate, gothic, liquid-glass, matcha, neutral, stone, y2k |
 | Upstream pin              | `@astryxdesign/core` 0.4.1                                               |
 | Ledger entries            | 28                                                                       |
